@@ -26,7 +26,7 @@ pipeline {
         stage('Code Linting') {
             steps {
                 script {
-                    docker.image('python:3.11-slim').inside {
+                    docker.image('python:3.11-slim').inside('-e HOME=/tmp') {
                         def rc = sh(returnStatus: true, script: '''
                             pip install --quiet --user flake8
                             python -m flake8 app/ selenium-tests/ --tee --output-file=flake8-report.txt
@@ -47,7 +47,7 @@ pipeline {
         stage('Code Build') {
             steps {
                 script {
-                    docker.image('python:3.11-slim').inside {
+                    docker.image('python:3.11-slim').inside('-e HOME=/tmp') {
                         sh '''
                             pip install --quiet --user -r app/requirements.txt
                             python -m py_compile app/app.py
@@ -128,7 +128,7 @@ pipeline {
                 body: """<p><b>Job:</b> ${JOB_NAME}</p>
                          <p><b>Build Number:</b> ${BUILD_NUMBER}</p>
                          <p><b>Status:</b> ${currentBuild.currentResult}</p>
-                         <p><b>Build URL:</b> <a href="${BUILD_URL}">${BUILD_URL}</a></p>
+                         <p><b>Build URL:</b> <a href="${env.BUILD_URL}">${env.BUILD_URL}</a></p>
                          <p>Selenium test report is attached.</p>""",
                 mimeType: 'text/html',
                 attachmentsPattern: 'reports/report.xml'
